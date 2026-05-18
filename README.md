@@ -25,7 +25,7 @@ type: feedback
 4. **Una sola "ola" de cambios al día.** Nunca encadenar múltiples olas en pocas horas. Hacer cambios, esperar 24h para evaluar señal, y solo entonces volver a tocar.
 5. **Budget no más de 1-2 modificaciones/día por asset.**
 6. **Endpoints documentados oficiales únicamente.** Nada de endpoints internos, undocumented, ni hacks.
-7. **Logs de toda escritura.** Cada operación que modifica algo debe quedar registrada (timestamp, endpoint, payload, response) en `~/meta-ads-{cliente}/audit-log.txt`.
+7. **Logs de toda escritura.** Cada operación que modifica algo debe quedar registrada (timestamp, endpoint, payload, response) en `~/Claude Code/meta-ads-{cliente}/audit-log.txt`.
 8. **Si el endpoint devuelve error de rate limit (codes 4, 17, 32, 613, 80004) o "permission denied" inesperado: PARAR.** No reintentar inmediatamente. Esperar 1h.
 9. **Cuentas de cliente = doble cuidado.** Acciones sobre cuentas no propias requieren triple confirmación.
 
@@ -222,7 +222,7 @@ Esperar OK explícito del usuario.
 
 | Día | Check |
 |---|---|
-| **D+0** | Aplicar cambios en una sola ola. Log en `~/meta-ads-{cliente}/audit-log.txt` |
+| **D+0** | Aplicar cambios en una sola ola. Log en `~/Claude Code/meta-ads-{cliente}/audit-log.txt` |
 | **D+3** | Verificar no rate-limit errors ni adsets en estado raro |
 | **D+7** | Decisión sobre adsets en zona "OBSERVAR" o "SAVE" |
 | **D+14** | Si todo estable → considerar escalado +20% en winners sólidos |
@@ -277,10 +277,10 @@ type: feedback
 
 **Estructura de ejecución obligatoria:**
 
-1. Generar `~/meta-ads-{cliente}/audit-log-{YYYY-MM-DD}.txt` con lista completa de acciones planeadas ANTES de tocar API.
+1. Generar `~/Claude Code/meta-ads-{cliente}/audit-log-{YYYY-MM-DD}.txt` con lista completa de acciones planeadas ANTES de tocar API.
 2. Ejecutar respetando rate limit (1s entre writes, bloques de 5 con 5s pausa, <50 calls/h sostenido).
 3. Append cada respuesta API: `[timestamp] action asset_id name → status_code`.
-4. Generar `~/meta-ads-{cliente}/revert-{YYYY-MM-DD}.sh` con acciones inversas. `chmod +x`.
+4. Generar `~/Claude Code/meta-ads-{cliente}/revert-{YYYY-MM-DD}.sh` con acciones inversas. `chmod +x`.
 5. Cerrar con: total acciones aplicadas + ruta audit log + ruta revert script + instrucción: "revisa en Ads Manager. Si algo no quieres pausar → click play. Si quieres deshacer todo → ejecuta revert script. Si todo OK → no toques nada, queda 'publicado'."
 
 **NO entrar en este modo si:**
@@ -325,7 +325,7 @@ BM:                  <BM_NAME> (<BM_ID>)
 Ad account:          act_<ID>
 System user CLI:     <NAME> (<ID>)
 App Marketing API:   <APP_NAME> (<APP_ID>)
-.env local:          ~/meta-ads-<cliente>/.env
+.env local:          ~/Claude Code/meta-ads-<cliente>/.env
 
 CAMPAÑAS ACTIVAS:
   <CAMP1>            <ID>   <ABO/CBO> <propósito>
@@ -386,14 +386,14 @@ Cuando recibas "audita <cliente>":
 1. Cargar contexto (este archivo + las 3 feedback memories)
 2. Pull data fresh (insights ad-level 14d × 7d)
 3. Aplicar metodología completa
-4. Generar reporte en `~/meta-ads-<cliente>/review-{YYYY-MM-DD}.md`
+4. Generar reporte en `~/Claude Code/meta-ads-<cliente>/review-{YYYY-MM-DD}.md`
 5. NO ejecutar nada sin aprobación per acción
 6. Actualizar la sección "Estado actual snapshot" tras review aprobada
 
 ## J. Operativa CLI/API cheatsheet
 
 ```bash
-cd ~/meta-ads-<cliente>
+cd ~/Claude Code/meta-ads-<cliente>
 meta auth status
 meta ads campaign list
 meta ads adset list
@@ -425,14 +425,14 @@ Action types relevantes: `omni_purchase`, `omni_initiated_checkout`, `omni_add_t
 ```bash
 brew install uv
 uv tool install meta-ads --python 3.13
-mkdir -p ~/meta-ads-<cliente>
-chmod 700 ~/meta-ads-<cliente>
-cat > ~/meta-ads-<cliente>/.env <<EOF
+mkdir -p ~/Claude Code/meta-ads-<cliente>
+chmod 700 ~/Claude Code/meta-ads-<cliente>
+cat > ~/Claude Code/meta-ads-<cliente>/.env <<EOF
 ACCESS_TOKEN=<TOKEN_SYSTEM_USER>
 AD_ACCOUNT_ID=act_<ID>
 EOF
-chmod 600 ~/meta-ads-<cliente>/.env
-echo ".env" > ~/meta-ads-<cliente>/.gitignore
+chmod 600 ~/Claude Code/meta-ads-<cliente>/.env
+echo ".env" > ~/Claude Code/meta-ads-<cliente>/.gitignore
 ```
 
 ### 2. System user token Meta (para programmatic access)
